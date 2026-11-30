@@ -552,7 +552,7 @@ const PJ={ekstra:{n:'Ekstrakurikuler',h:'#ekstra',fixed:['Futsal','Mewarnai','Me
 const pjLink=j=>location.href.split('#')[0]+PJ[j].h;
 async function pjAdmin(j){const P=PJ[j];
  const[r1,r2]=await Promise.all([sb.from('pilihan_kegiatan').select('*').eq('jenis',j).order('created_at',{ascending:false}).limit(3000),P.fixed?Promise.resolve({data:[]}):sb.from('kegiatan_opsi').select('*').eq('jenis',j).order('id')]);
- if(r1.error||r2.error)return`<div class="card"><b>${P.n}</b><p class="fail">Tabel belum ada di Supabase. Jalankan file SQL_Kegiatan.sql di SQL Editor Supabase satu kali, lalu muat ulang halaman ini.</p></div>`;
+ if(r1.error||r2.error)return`<div class="card"><b>${P.n}</b><p class="fail">Tabel belum ada di Supabase. Jalankan file SQL_Kegiatan.sql di SQL Editor Supabase satu kali, lalu muat ulang halaman ini.</p><p><small>Detail galat: ${esc((r1.error||r2.error).message||'')} ${esc((r1.error||r2.error).code||'')}</small></p></div>`;
  const op=P.fixed?P.fixed.map(x=>({nama:x})):(r2.data||[]),rows=(r1.data||[]).filter(x=>!fk||x.kelas===fk);P.cache[j]=rows;
  const cnt={};op.forEach(o=>cnt[o.nama]=0);rows.forEach(x=>{cnt[x.pilihan]=(cnt[x.pilihan]||0)+1});
  const tile=(a,b)=>`<div style="background:#0c1730;border:1px solid var(--ln);border-radius:12px;padding:.7em;text-align:center"><div style="color:var(--mu);font-size:12px">${esc(a)}</div><div style="font:800 24px Poppins;color:var(--g)">${b}</div></div>`;
