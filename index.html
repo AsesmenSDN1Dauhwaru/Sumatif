@@ -548,18 +548,18 @@ function parse(txt,t){const qs=[];let c=null,last=null;
  const w=[];if(!qs.length)w.push('Tidak ada soal terbaca.');const nk=qs.filter(q=>!q.k).length;if(nk)w.push(nk+' soal tanpa kunci.');const no=qs.filter(q=>Object.keys(q.o).length<2).length;if(no)w.push(no+' soal opsinya kurang dari 2.');
  return{q:qs,warn:w}}
 /* ---------- Ekstrakurikuler & Kokurikuler: pilihan siswa lewat tautan ---------- */
-const PJ={ekstra:{n:'Ekstrakurikuler',h:'#ekstra',fixed:['Pramuka','Futsal','Mewarnai','Melukis','Mejejaitan','Tari'],kls:{Pramuka:[3,4,5,6],Futsal:[3,4,5,6],Mewarnai:[1,2],Melukis:[3,4,5,6],Mejejaitan:[3,4,5,6],Tari:[1,2,3,4,5,6]}},koku:{n:'Kokurikuler',h:'#kokurikuler',fixed:null},cache:{}},PJS={v:''};
+const PJ={ekstra:{n:'Ekstrakurikuler',h:'#ekstra',multi:true,fixed:['Pramuka','Futsal','Mewarnai','Melukis','Mejejaitan','Tari'],kls:{Pramuka:[3,4,5,6],Futsal:[3,4,5,6],Mewarnai:[1,2],Melukis:[3,4,5,6],Mejejaitan:[3,4,5,6],Tari:[1,2,3,4,5,6]}},koku:{n:'Kokurikuler',h:'#kokurikuler',fixed:null},cache:{}},PJS={v:'',m:[]};
 const pjRng=k=>k.length===6?'Kelas 1-6':'Kelas '+k[0]+(k.length>1?'-'+k[k.length-1]:'');
-const pjOpts=(j,k)=>(PJS.o||[]).filter(o=>!PJ[j].kls||(PJ[j].kls[o]||[]).includes(k)).map(o=>`<button class="op" data-v="${esc(o)}" onclick="pjPick(this)"><i>○</i><span>${esc(o)}</span></button>`).join('');
-function pjKls(j){PJS.v='';$('#pjo').innerHTML=pjOpts(j,+$('#pk').value)||'<p><small>Belum ada pilihan untuk kelas ini.</small></p>'}
+const pjOpts=(j,k)=>(PJS.o||[]).filter(o=>!PJ[j].kls||(PJ[j].kls[o]||[]).includes(k)).map(o=>`<button class="op" data-v="${esc(o)}" onclick="pjPick(this)"><i>${PJ[j].multi?'☐':'○'}</i><span>${esc(o)}</span></button>`).join('');
+function pjKls(j){PJS.v='';PJS.m=[];$('#pjo').innerHTML=pjOpts(j,+$('#pk').value)||'<p><small>Belum ada pilihan untuk kelas ini.</small></p>'}
 const pjLink=j=>location.href.split('#')[0]+PJ[j].h;
 async function pjAdmin(j){const P=PJ[j];
  const[r1,r2]=await Promise.all([sb.from('pilihan_kegiatan').select('*').eq('jenis',j).order('created_at',{ascending:false}).limit(3000),P.fixed?Promise.resolve({data:[]}):sb.from('kegiatan_opsi').select('*').eq('jenis',j).order('id')]);
  if(r1.error||r2.error)return`<div class="card"><b>${P.n}</b><p class="fail">Tabel belum ada di Supabase. Jalankan file SQL_Kegiatan.sql di SQL Editor Supabase satu kali, lalu muat ulang halaman ini.</p><p><small>Detail galat: ${esc((r1.error||r2.error).message||'')} ${esc((r1.error||r2.error).code||'')}</small></p></div>`;
  const op=P.fixed?P.fixed.map(x=>({nama:x})):(r2.data||[]),rows=(r1.data||[]).filter(x=>!fk||x.kelas===fk);PJ.cache[j]=rows;
- const cnt={};op.forEach(o=>cnt[o.nama]=0);rows.forEach(x=>{cnt[x.pilihan]=(cnt[x.pilihan]||0)+1});
+ const cnt={};op.forEach(o=>cnt[o.nama]=0);rows.forEach(x=>{(P.multi?String(x.pilihan).split(', '):[x.pilihan]).forEach(v=>{cnt[v]=(cnt[v]||0)+1})});
  const tile=(a,b)=>`<div style="background:#0c1730;border:1px solid var(--ln);border-radius:12px;padding:.7em;text-align:center"><div style="color:var(--mu);font-size:12px">${esc(a)}</div><div style="font:800 24px Poppins;color:var(--g)">${b}</div></div>`;
- return`<div class="card"><b>Bagikan formulir ${P.n} ke siswa</b><p><small>Siswa cukup membuka tautan ini (tanpa login), mengisi nama, kelas, lalu memilih ${P.fixed?'salah satu ekstrakurikuler yang tersedia untuk kelasnya':'kegiatan kokurikuler'}. Bila siswa mengisi lagi dengan nama dan kelas yang sama, pilihan lamanya diganti.</small></p><input id="pjlink" readonly value="${esc(pjLink(j))}" onclick="this.select()"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="pjCopy()">Salin tautan</button><button class="s" onclick="pjWA('${j}')">Bagikan via WhatsApp</button><button class="s" onclick="window.open(pjLink('${j}'),'_blank')">Buka formulir</button></div><div class="ok" id="pjmsg" style="min-height:18px"></div></div>
+ return`<div class="card"><b>Bagikan formulir ${P.n} ke siswa</b><p><small>Siswa cukup membuka tautan ini (tanpa login), mengisi nama, kelas, lalu memilih ${P.fixed?'satu atau lebih ekstrakurikuler yang tersedia untuk kelasnya':'kegiatan kokurikuler'}. Bila siswa mengisi lagi dengan nama dan kelas yang sama, pilihan lamanya diganti.</small></p><input id="pjlink" readonly value="${esc(pjLink(j))}" onclick="this.select()"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="pjCopy()">Salin tautan</button><button class="s" onclick="pjWA('${j}')">Bagikan via WhatsApp</button><button class="s" onclick="window.open(pjLink('${j}'),'_blank')">Buka formulir</button></div><div class="ok" id="pjmsg" style="min-height:18px"></div></div>
  ${P.fixed?'':`<div class="card"><b>Kelola pilihan kegiatan kokurikuler</b><p><small>Tambahkan kegiatan yang boleh dipilih siswa, misalnya tema atau proyek kokurikuler.</small></p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pjn" placeholder="mis. Gotong royong kebersihan lingkungan" style="flex:1;min-width:200px;margin:0"><button onclick="pjAdd('${j}')">Tambah</button></div><div class="err" id="e"></div>${op.map(o=>`<div class="top" style="padding:6px 0;border-bottom:1px solid var(--ln)"><span>${esc(o.nama)}</span><button class="d" onclick="pjDel(${o.id})">Hapus</button></div>`).join('')||'<small>Belum ada pilihan kegiatan.</small>'}</div>`}
  <div class="card"><b>Rekap pilihan${fk?' · Kelas '+fk:''}</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px">${op.map(o=>tile(o.nama+(P.kls&&P.kls[o.nama]?' · '+pjRng(P.kls[o.nama]):''),cnt[o.nama]||0)).join('')||'<small>Belum ada pilihan.</small>'}</div></div>
  <div class="card" style="overflow:auto"><div class="top"><b>${rows.length} siswa sudah memilih</b><span style="display:flex;gap:8px;flex-wrap:wrap">${fkSel()}<button onclick="pjXl('${j}')">Unduh Excel</button></span></div><table><tr><th>Nama</th><th>Kelas</th><th>Pilihan</th><th>Waktu</th><th></th></tr>${rows.map(x=>`<tr><td>${esc(x.nama)}</td><td>${x.kelas}</td><td><b>${esc(x.pilihan)}</b></td><td><small>${new Date(x.created_at).toLocaleString('id-ID')}</small></td><td><button class="d" onclick="pjDelRow(${x.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan=5>Belum ada siswa yang memilih.</td></tr>'}</table></div>`}
@@ -572,18 +572,23 @@ function pjXl(j){if(!window.XLSX)return alert('Pustaka Excel belum termuat. Muat
  if(!rows.length)return alert('Belum ada data untuk diunduh.');
  const ws=XLSX.utils.aoa_to_sheet([['No','Nama','Kelas','Pilihan','Waktu']].concat(rows.map((x,i)=>[i+1,x.nama,x.kelas,x.pilihan,new Date(x.created_at).toLocaleString('id-ID')])));ws['!cols']=[{wch:5},{wch:30},{wch:8},{wch:30},{wch:22}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,PJ[j].n);XLSX.writeFile(wb,'Pilihan_'+PJ[j].n+'_SDN1Dauhwaru.xlsx')}
-async function pjView(j){liveStop();const P=PJ[j];PJS.v='';A.hidden=false;
+async function pjView(j){liveStop();const P=PJ[j];PJS.v='';PJS.m=[];A.hidden=false;
  A.innerHTML=`<div class="wrap" style="max-width:640px"><div class="top"><h2 style="display:flex;align-items:center;gap:10px"><img src="${BANNER}" alt="" style="height:40px;width:auto">Pilih ${P.n}</h2></div><div class="card" id="pjbox">Memuat...</div></div>`;
  let opsi=P.fixed;PJS.o=null;if(!opsi){const{data,error}=await sb.from('kegiatan_opsi').select('nama').eq('jenis',j).order('id');opsi=error?[]:(data||[]).map(x=>x.nama)}
- PJS.o=opsi;
- $('#pjbox').innerHTML=opsi.length?`<label>Nama lengkap</label><input id="pn" autocomplete="name" placeholder="Nama siswa"><label>Kelas</label><select id="pk" onchange="pjKls('${j}')">${[1,2,3,4,5,6].map(k=>`<option value="${k}">Kelas ${k}</option>`).join('')}</select><label>Pilih ${P.n}</label><div id="pjo">${pjOpts(j,1)}</div><div class="err" id="pe"></div><button style="width:100%" id="pb" onclick="pjSend('${j}')">Kirim pilihan</button>`:'<p>Pilihan kegiatan belum tersedia. Hubungi guru.</p>'}
-function pjPick(b){PJS.v=b.dataset.v;document.querySelectorAll('#pjo .op').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.querySelector('i').textContent=on?'●':'○'})}
+ PJS.o=opsi;PJS.j=j;
+ $('#pjbox').innerHTML=opsi.length?`<label>Nama lengkap</label><input id="pn" autocomplete="name" placeholder="Nama siswa"><label>Kelas</label><select id="pk" onchange="pjKls('${j}')">${[1,2,3,4,5,6].map(k=>`<option value="${k}">Kelas ${k}</option>`).join('')}</select><label>Pilih ${P.n}${P.multi?' <small>(boleh lebih dari satu)</small>':''}</label><div id="pjo">${pjOpts(j,1)}</div><div class="err" id="pe"></div><button style="width:100%" id="pb" onclick="pjSend('${j}')">Kirim pilihan</button>`:'<p>Pilihan kegiatan belum tersedia. Hubungi guru.</p>'}
+function pjPick(b){const mu=!!(PJ[PJS.j]&&PJ[PJS.j].multi);
+ if(mu){const v=b.dataset.v,i=PJS.m.indexOf(v);i<0?PJS.m.push(v):PJS.m.splice(i,1);const on=PJS.m.includes(v);b.classList.toggle('sel',on);b.querySelector('i').textContent=on?'☑':'☐';return}
+ PJS.v=b.dataset.v;document.querySelectorAll('#pjo .op').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.querySelector('i').textContent=on?'●':'○'})}
 async function pjSend(j){const P=PJ[j],n=$('#pn').value.trim(),k=+$('#pk').value,e=$('#pe');
- if(n.length<2)return e.textContent='Nama wajib diisi.';if(!PJS.v)return e.textContent='Pilih salah satu dulu.';if(P.kls&&!(P.kls[PJS.v]||[]).includes(k))return e.textContent=PJS.v+' hanya untuk '+pjRng(P.kls[PJS.v]||[])+'.';
+ if(n.length<2)return e.textContent='Nama wajib diisi.';const pil=P.multi?PJS.m.slice().sort((a,b)=>(PJS.o||[]).indexOf(a)-(PJS.o||[]).indexOf(b)):(PJS.v?[PJS.v]:[]);
+ if(!pil.length)return e.textContent=P.multi?'Pilih minimal satu dulu.':'Pilih salah satu dulu.';
+ for(const v of pil){if(P.kls&&!(P.kls[v]||[]).includes(k))return e.textContent=v+' hanya untuk '+pjRng(P.kls[v]||[])+'.'}
+ const val=pil.join(', ');
  $('#pb').disabled=true;e.textContent='Menyimpan...';
- const{error}=await sb.rpc('pilih_kegiatan',{p_jenis:j,p_nama:n,p_kelas:k,p_pilihan:PJS.v});
+ const{error}=await sb.rpc('pilih_kegiatan',{p_jenis:j,p_nama:n,p_kelas:k,p_pilihan:val});
  if(error){$('#pb').disabled=false;e.textContent='Gagal menyimpan: '+error.message;return}
- $('#pjbox').innerHTML=`<div style="text-align:center"><h2 style="color:var(--g)">Terima kasih, ${esc(n)}!</h2><p>${P.n} pilihanmu: <b>${esc(PJS.v)}</b></p><button class="s" onclick="pjView('${j}')">Ubah pilihan</button></div>`}
+ $('#pjbox').innerHTML=`<div style="text-align:center"><h2 style="color:var(--g)">Terima kasih, ${esc(n)}!</h2><p>${P.n} pilihanmu: <b>${esc(val)}</b></p><button class="s" onclick="pjView('${j}')">Ubah pilihan</button></div>`}
 /* ---------- TKA: parser, penyimpanan, tampilan ---------- */
 function parseTKA(txt){const qs=[],LV={pemahaman:'Pemahaman',penerapan:'Penerapan',penalaran:'Penalaran'};let c=null,last=null,stim=null,grp=null;
  txt.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{let m;
