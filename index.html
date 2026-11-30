@@ -236,7 +236,7 @@ function rich(s){s=String(s??'');let out='',last=0,m;TBL_RE.lastIndex=0;
   out+=tblHtml(rows);last=TBL_RE.lastIndex}
  return out+textBlock(s.slice(last))}
 let me=null,tab='siswa',pend={},T=null,tick=null,edS=null,vw=null,PL={};
-let fk=0,fm='',RS=[];const G={kelas:1,mapel:''},GT={kelas:6,mapel:'Bahasa Indonesia'},TKAM=['Bahasa Indonesia','Matematika'],MAPEL=['Pendidikan Agama','Pendidikan Pancasila','Bahasa Indonesia','Matematika','IPAS','PJOK','Seni dan Budaya','Bahasa Inggris','Bahasa Bali','Koding dan Kecerdasan Artifisial'];
+let fk=0,fm='',RS=[];const G={kelas:1,mapel:''},GT={kelas:6,mapel:'Bahasa Indonesia'},TKAM=['Bahasa Indonesia','Matematika'],MAPEL=['Pendidikan Agama','Pendidikan Pancasila','Bahasa Indonesia','Matematika','IPAS','PJOK','Seni dan Budaya','Bahasa Inggris','Bahasa Bali','Koding dan Kecerdasan Artifisial','Kokurikuler','Ekstrakurikuler Futsal','Ekstrakurikuler Mewarnai','Ekstrakurikuler Melukis','Ekstrakurikuler Mejejaitan','Ekstrakurikuler Tari'];
 const fkSel=()=>`<select style="width:auto" onchange="fk=+this.value;admin()"><option value="0">Semua kelas</option>${[1,2,3,4,5,6].map(k=>`<option value="${k}"${fk===k?' selected':''}>Kelas ${k}</option>`).join('')}</select>`;
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const fD=d=>new Date(d).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),fT=d=>new Date(d).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false}).replace(':','.');
