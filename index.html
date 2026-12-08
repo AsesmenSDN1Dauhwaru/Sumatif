@@ -394,6 +394,64 @@ table.qtb{width:auto;max-width:100%;table-layout:auto;font-size:.94em}
 .hd .hl{flex:0 1 auto}
 @media(max-width:700px){table.qtb{font-size:.82em}.qtb th,.qtb td{padding:.3em .35em}}
 @media(max-width:700px){.qtb th,.qtb td{overflow-wrap:normal}.tw{-webkit-overflow-scrolling:touch}}
+
+/* =====================================================================
+   POLES TAMPILAN SOAL & OPSI JAWABAN (profesional) — hanya CSS, logika ujian tidak berubah
+   ===================================================================== */
+/* kartu soal */
+.qa.qq>.qt{border-radius:18px;padding:1.15em 1.4em 1.3em;box-shadow:0 4px 18px #1a2d5a14,0 1px 3px #1a2d5a0d;border:1px solid #dbe4f4}
+.qa.qq>.qt .qh{border-bottom:1px solid #e6edf8;border-style:solid;margin-bottom:1em;padding-bottom:.75em}
+.qa.qq>.qt .qn{background:linear-gradient(135deg,#1a56c4,#0f3a8f);box-shadow:0 2px 8px #1a56c44d;letter-spacing:.01em;padding:.28em 1.05em}
+.qa.qq>.qt .qm{font-weight:500}
+.qt{line-height:1.75;font-size:1.12em;color:#16223d;letter-spacing:.003em}
+
+/* area pilihan: rata atas, ada judul kecil */
+.qa.qq>.ops{display:flex;flex-direction:column;gap:.75em;justify-content:flex-start!important;padding-top:.2em}
+.qa.qq>.ops::before{content:"Pilihan Jawaban";display:block;font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);padding:0 .3em .15em}
+.qa.qq>.ops>:first-child,.qa.qq>.ops>:last-child{margin-top:0!important;margin-bottom:0!important}
+
+/* kartu opsi */
+.qa .ops .op{position:relative;display:flex;align-items:center;gap:1em;width:100%;margin:0;min-height:3.7em;padding:.8em 1.1em .8em .85em;
+ background:#fff;border:2px solid #d8e1f2;border-radius:16px;color:#18243f;font-size:1.08em;font-weight:500;line-height:1.5;text-align:left;
+ box-shadow:0 1px 2px #1a2d5a0d;cursor:pointer;
+ transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease,transform .12s ease}
+.qa .ops .op span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.qa .ops .op:hover:not(.lk){background:#f5f9ff;border-color:#7fa6ea;box-shadow:0 6px 18px #1a56c41f;transform:translateY(-1px)}
+.qa .ops .op:active:not(.lk){transform:translateY(0) scale(.995)}
+.qa .ops .op:focus-visible{outline:3px solid #1a56c44d;outline-offset:2px}
+
+/* lencana huruf A/B/C/D */
+.qa .ops .op i{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:2.35em;height:2.35em;padding:0 .55em;
+ background:#eef3fc;border:2px solid #b7c8e6;border-radius:999px;color:#0f2a5e;font:800 .95em Poppins,sans-serif;font-style:normal;white-space:nowrap;
+ transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.qa .ops .op:hover:not(.lk) i{border-color:#1a56c4;background:#fff}
+
+/* terpilih */
+.qa .ops .op.sel{background:linear-gradient(90deg,#e8f0ff,#f4f8ff);border-color:#1a56c4;color:#0f2a5e;font-weight:600;
+ box-shadow:0 0 0 4px #1a56c41f,0 6px 18px #1a56c42b;transform:none}
+.qa .ops .op.sel i{background:#1a56c4;border-color:#1a56c4;color:#fff;box-shadow:0 3px 8px #1a56c455}
+.qa .ops .op.sel::after,.qa .ops .op.ok::after,.qa .ops .op.no::after{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;
+ color:#fff;font-size:.82em;font-weight:800;line-height:1}
+.qa .ops .op.sel::after{content:"✓";background:#1a56c4}
+
+/* mode pembahasan: benar / salah */
+.qa .ops .op.ok{background:linear-gradient(90deg,#e1f6ea,#f1fbf5)!important;border-color:#22a35a!important;color:#0f4d2a!important;box-shadow:0 0 0 4px #22a35a22!important}
+.qa .ops .op.ok::after{content:"✓";background:#22a35a}
+.qa .ops .op.no{background:linear-gradient(90deg,#fde4e9,#fff3f5)!important;border-color:#d63a50!important;color:#7a1626!important;box-shadow:0 0 0 4px #d63a5022!important}
+.qa .ops .op.no::after{content:"✕";background:#d63a50}
+.qa .ops .op.lk{cursor:default}
+
+/* gambar di dalam opsi */
+.qa .ops .op img{max-height:20vh;border-radius:10px;border:1px solid #e0e8f5}
+
+/* layar sempit (HP): lebih lega & mudah disentuh */
+@media(max-width:899px){
+ .qa.qq>.qt{padding:1em 1.05em 1.1em;border-radius:16px}
+ .qt{font-size:1.05em}
+ .qa .ops .op{min-height:3.5em;padding:.8em .9em .8em .75em;border-radius:14px;font-size:1.04em}
+ .qa .ops .op i{min-width:2.2em;height:2.2em}
+}
+@media(prefers-reduced-motion:reduce){.qa .ops .op,.qa .ops .op i{transition:none}.qa .ops .op:hover:not(.lk){transform:none}}
 </style></head><body>
 <div id="app"></div><div id="test" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
