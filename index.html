@@ -571,6 +571,14 @@ async function admin(){liveStop();A.hidden=false;A.innerHTML=shell()+'<div class
   <div><label>Password di kartu</label><select id="ktp" onchange="KT.pw=this.value">${[['db','Ambil dari database (kosong bila tidak terbaca)'],['baru','Buat password baru otomatis (password lama diganti)'],['kosong','Kosongkan, ditulis tangan']].map(o=>`<option value="${o[0]}"${KT.pw===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>
   <div><label>Tahun pelajaran</label><input id="ktt" value="${esc(KT.tp)}" onchange="KT.tp=this.value"></div></div>
   <div class="err" id="kte"></div><button onclick="kartuPdf()">Unduh PDF kartu</button></div>
+  <div class="card"><b>Cetak Kartu Simulasi Sumatif (PDF)</b><p><small>Kartu dibuat otomatis dari data siswa di atas: satu siswa satu kartu, berisi logo sekolah, nama, NIS (username), kelas, password, jenis sumatif, dan mata pelajaran. Pilih kelas lalu klik Unduh PDF.</small></p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><div><label>Kelas</label><select id="ksk" onchange="KS.kelas=+this.value">${[1,2,3,4,5,6].map(k=>`<option value="${k}"${KS.kelas===k?' selected':''}>Kelas ${k}</option>`).join('')}</select></div>
+  <div><label>Jenis sumatif</label><select id="ksj" onchange="KS.jenis=this.value">${KS_JENIS.map(j=>`<option value="${j}"${KS.jenis===j?' selected':''}>${j}</option>`).join('')}</select></div>
+  <div><label>Mata pelajaran</label><select id="ksm" onchange="KS.mapel=this.value"><option value="all"${KS.mapel==='all'?' selected':''}>Semua mata pelajaran</option>${MAPEL.map(m=>`<option value="${esc(m)}"${KS.mapel===m?' selected':''}>${esc(m)}</option>`).join('')}</select></div>
+  <div><label>Kertas</label><select id="ksl" onchange="KS.lay=this.value">${[['f4','F4 · 8 kartu per lembar'],['a4','A4 · 8 kartu per lembar'],['1','1 kartu per halaman']].map(o=>`<option value="${o[0]}"${KS.lay===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>
+  <div><label>Password di kartu</label><select id="ksp" onchange="KS.pw=this.value">${[['db','Ambil dari database (kosong bila tidak terbaca)'],['baru','Buat password baru otomatis (password lama diganti)'],['kosong','Kosongkan, ditulis tangan']].map(o=>`<option value="${o[0]}"${KS.pw===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>
+  <div><label>Tahun pelajaran</label><input id="kst" value="${esc(KS.tp)}" onchange="KS.tp=this.value"></div></div>
+  <div class="err" id="kse"></div><button onclick="kartuPdf('sum')">Unduh PDF kartu sumatif</button></div>
   <div class="card" style="overflow:auto"><div class="top"><b>${L.length} siswa</b>${fkSel()}</div><table><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.nis)}</td><td>${esc(x.nama)}</td><td>${x.kelas}</td><td style="white-space:nowrap"><button class="s" onclick="resetU(${x.id})">Reset password</button> <button class="d" onclick="delU(${x.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan=4>Belum ada siswa.</td></tr>'}</table></div>`}
  else if(tab==='paket'){const{data:pl}=await sb.from('paket_soal').select('id,kelas,mapel,name,jml').order('kelas').order('mapel').order('id'),pd=pend.x,L=(pl||[]).filter(x=>(!fk||x.kelas===fk)&&!/^TKA /.test(x.mapel));
   h+=`<div class="card"><b>Unggah paket soal baru</b><p>Upload file Word (.docx). Format: nomor soal "1.", opsi "A." sampai "E.", kunci "Kunci: B", pembahasan "Pembahasan: ..." (opsional). Gambar dan tabel ikut terbaca. Setiap unggahan menjadi paket baru.</p>
@@ -739,27 +747,30 @@ async function hapusRow(tbl,col,val){let q=sb.from(tbl).delete({count:'exact'});
 async function delU(id){if(!confirm('Hapus siswa ini beserta nilainya?'))return;await hapusRow('siswa','id',id);admin()}
 /* ---------- kartu peserta simulasi TKA (PDF) ---------- */
 const KT={kelas:5,lay:'f4',pw:'db',tp:'2026/2027'};
+const KS={kelas:5,lay:'f4',pw:'db',tp:'2026/2027',jenis:'Sumatif Akhir Semester Ganjil',mapel:'all'};
+const KS_JENIS=['Sumatif Tengah Semester','Sumatif Akhir Semester Ganjil','Sumatif Akhir Semester Genap','Sumatif Akhir Tahun'];
 function needPdf(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('Pustaka PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.'));document.head.appendChild(s)})}
-function ktCard(doc,x,y,W,H,s,p,tp,k){
+function ktCard(doc,x,y,W,H,s,p,tp,k,o){o=o||{t1:'KARTU PESERTA SIMULASI TKA',t3:'Tes Kemampuan Akademik - Tahun Pelajaran '+tp,mp:'Bahasa Indonesia, Matematika'};const fit=(t,fs,mx,mn)=>{doc.setFontSize(fs);while(fs>mn&&doc.getTextWidth(t)>mx){fs-=.25;doc.setFontSize(fs)}};
  doc.setLineDashPattern([],0);doc.setDrawColor(15,42,94);doc.setLineWidth(.4);doc.roundedRect(x,y,W,H,2.5,2.5,'S');
  doc.setFillColor(15,42,94);doc.roundedRect(x,y,W,16,2.5,2.5,'F');doc.rect(x,y+8,W,8,'F');
  doc.setFillColor(249,115,22);doc.rect(x,y+16,W,1,'F');
  doc.setFillColor(255,255,255);doc.circle(x+9,y+8,6.4,'F');
  try{doc.addImage(BANNER,'PNG',x+3.4,y+2.4,11.2,11.2,'logo','FAST')}catch(e){}
- doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('KARTU PESERTA SIMULASI TKA',x+17,y+6);
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');fit(o.t1,10,W-20,7);doc.text(o.t1,x+17,y+6);
  doc.setFontSize(8.5);doc.text('SD NEGERI 1 DAUHWARU',x+17,y+10.4);
- doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text('Tes Kemampuan Akademik - Tahun Pelajaran '+tp,x+17,y+14);
+ doc.setFont('helvetica','normal');fit(o.t3,7,W-20,5);doc.text(o.t3,x+17,y+14);
  const rs=Math.min(7,(H-36)/5),lx=x+5,cx=x+31,vx=x+33,vw=x+W-5-vx;let ry=y+23.5;
  const row=(lb,val,f)=>{doc.setTextColor(70,70,70);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(lb,lx,ry);doc.text(':',cx,ry);f();ry+=rs};
  row('Nama',0,()=>{doc.setTextColor(15,23,42);doc.setFont('helvetica','bold');let fs=9.5,t=String(s.nama||'');doc.setFontSize(fs);while(fs>6.5&&doc.getTextWidth(t)>vw){fs-=.5;doc.setFontSize(fs)}if(doc.getTextWidth(t)>vw)t=doc.splitTextToSize(t,vw)[0];doc.text(t,vx,ry)});
  row('NIS / Username',0,()=>{doc.setTextColor(15,23,42);doc.setFont('courier','bold');doc.setFontSize(10.5);doc.text(String(s.nis||''),vx,ry)});
  row('Kelas',0,()=>{doc.setTextColor(15,23,42);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(String(k),vx,ry)});
  row('Password',0,()=>{if(p){doc.setFont('courier','bold');doc.setFontSize(10.5);const tw=doc.getTextWidth(p);doc.setFillColor(255,240,225);doc.rect(vx-1,ry-3.6,tw+2,4.9,'F');doc.setTextColor(194,65,12);doc.text(p,vx,ry)}else{doc.setDrawColor(120,120,120);doc.setLineWidth(.25);doc.setLineDashPattern([.6,.8],0);doc.line(vx,ry+.5,x+W-6,ry+.5);doc.setLineDashPattern([],0)}});
- row('Mata Pelajaran',0,()=>{doc.setTextColor(15,23,42);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('Bahasa Indonesia, Matematika',vx,ry)});
+ row('Mata Pelajaran',0,()=>{doc.setTextColor(15,23,42);doc.setFont('helvetica','bold');fit(o.mp,8.5,vw,6);doc.text(o.mp,vx,ry)});
  const by=y+H-12.5;doc.setTextColor(110,110,110);doc.setFont('helvetica','italic');doc.setFontSize(6.5);doc.text(doc.splitTextToSize('Bawa kartu ini saat simulasi dan jaga kerahasiaan password Anda.',W*.5),lx,by+2);
  doc.setTextColor(40,40,40);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text('Panitia,',x+W-36,by);doc.setDrawColor(60,60,60);doc.setLineWidth(.25);doc.line(x+W-36,by+9,x+W-6,by+9)}
-async function kartuPdf(){const e=m=>{const b=$('#kte');if(b)b.textContent=m};
- const k=+$('#ktk').value,lay=$('#ktl').value,pm=$('#ktp').value,tp=$('#ktt').value.trim()||KT.tp;Object.assign(KT,{kelas:k,lay,pw:pm,tp});
+async function kartuPdf(mode){const sm=mode==='sum',S=sm?KS:KT,P=sm?'ks':'kt',e=m=>{const b=$('#'+P+'e');if(b)b.textContent=m};
+ const k=+$('#'+P+'k').value,lay=$('#'+P+'l').value,pm=$('#'+P+'p').value,tp=$('#'+P+'t').value.trim()||S.tp;Object.assign(S,{kelas:k,lay,pw:pm,tp});if(sm)Object.assign(KS,{jenis:$('#ksj').value,mapel:$('#ksm').value});
+ const o=sm?{t1:'KARTU PESERTA SIMULASI SUMATIF',t3:KS.jenis+' - TP '+tp,mp:KS.mapel==='all'?'Semua mata pelajaran':KS.mapel,fn:'Kartu_Simulasi_Sumatif_Kelas_'+k}:{t1:'KARTU PESERTA SIMULASI TKA',t3:'Tes Kemampuan Akademik - Tahun Pelajaran '+tp,mp:'Bahasa Indonesia, Matematika',fn:'Kartu_Simulasi_TKA_Kelas_'+k};
  try{e('Memuat data siswa...');await needPdf();
   let r=await sb.from('siswa').select('*').eq('kelas',k);if(r.error)r=await sb.from('siswa').select('id,nis,nama,kelas').eq('kelas',k);if(r.error)return e(r.error.message);
   const L=(r.data||[]).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),'id'));if(!L.length)return e('Belum ada siswa di Kelas '+k+'.');
@@ -769,10 +780,10 @@ async function kartuPdf(){const e=m=>{const b=$('#kte');if(b)b.textContent=m};
   else if(pm==='baru'){if(!confirm('Password '+L.length+' siswa Kelas '+k+' akan DIGANTI dengan password baru dan dicetak di kartu. Password lama tidak berlaku lagi. Lanjutkan?'))return e('');
    const ch='abcdefghjkmnpqrstuvwxyz23456789';for(let i=0;i<L.length;i++){let p='';for(let j=0;j<6;j++)p+=ch[Math.floor(Math.random()*ch.length)];e('Mengganti password '+(i+1)+'/'+L.length+'...');const q=await sb.rpc('admin_reset_pw',{p_id:L[i].id,p_pw:p});if(q.error)return e('Gagal mengganti password '+L[i].nama+': '+q.error.message);pws[i]=p}}
   e('Menyusun PDF...');const{jsPDF}=window.jspdf;let doc;
-  if(lay==='1'){const W=92,H=73;doc=new jsPDF({unit:'mm',format:[W+8,H+8],orientation:'landscape'});L.forEach((s,i)=>{if(i)doc.addPage([W+8,H+8],'landscape');ktCard(doc,4,4,W,H,s,pws[i],tp,k)})}
+  if(lay==='1'){const W=92,H=73;doc=new jsPDF({unit:'mm',format:[W+8,H+8],orientation:'landscape'});L.forEach((s,i)=>{if(i)doc.addPage([W+8,H+8],'landscape');ktCard(doc,4,4,W,H,s,pws[i],tp,k,o)})}
   else{doc=new jsPDF({unit:'mm',format:lay==='a4'?'a4':[215,330],orientation:'portrait'});const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=10,gx=6,gy=6,W=(pw-2*m-gx)/2,H=(ph-2*m-3*gy)/4;
-   L.forEach((s,i)=>{if(i&&i%8===0)doc.addPage();const c=i%8;ktCard(doc,m+(c%2)*(W+gx),m+Math.floor(c/2)*(H+gy),W,H,s,pws[i],tp,k)})}
-  doc.save('Kartu_Simulasi_TKA_Kelas_'+k+'.pdf');
+   L.forEach((s,i)=>{if(i&&i%8===0)doc.addPage();const c=i%8;ktCard(doc,m+(c%2)*(W+gx),m+Math.floor(c/2)*(H+gy),W,H,s,pws[i],tp,k,o)})}
+  doc.save(o.fn+'.pdf');
   e('Selesai: '+L.length+' kartu Kelas '+k+' diunduh.'+(pm==='db'&&!pws.some(Boolean)?' Password tidak terbaca dari database (tersimpan terenkripsi), jadi kolom password dikosongkan untuk ditulis tangan. Pilih "Buat password baru otomatis" bila ingin password tercetak.':''))
  }catch(x){e(x.message||String(x))}}
 async function resetU(id){const p=prompt('Password baru (min. 4 karakter):');if(!p||p.length<4)return;const{error}=await sb.rpc('admin_reset_pw',{p_id:id,p_pw:p});alert(error?error.message:'Password diganti.')}
