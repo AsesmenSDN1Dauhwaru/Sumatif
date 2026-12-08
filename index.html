@@ -674,7 +674,7 @@ async function admin(){liveStop();A.hidden=false;A.innerHTML=shell()+'<div class
    <div><label>Jam ditutup (opsional)</label><input id="sjs" type="time" value="${ep?hm(ep):''}"></div></div>
    <p><small>Kosongkan tanggal dan jam bila sesi boleh dimulai kapan saja. Peserta hanya bisa memulai di antara jam mulai dan jam ditutup.</small></p>
    <div class="err" id="e"></div><button onclick="addS()">${e?'Simpan perubahan':'Buat sesi'}</button>${e?' <button class="s" onclick="edS=null;admin()">Batal</button>':''}</div>
-  <div class="card" style="overflow:auto"><table><tr><th>Sesi</th><th>Paket soal</th><th>TOKEN</th><th>Jadwal</th><th>Menit</th><th>KKTP</th><th>Status</th><th></th></tr>${(ss||[]).map(x=>`<tr><td>${esc(x.name)}${x.latihan?' <small class="ok">· simulasi</small>':''}</td><td>${PL[x.paket_id]?'Kelas '+PL[x.paket_id].kelas+' · '+esc(PL[x.paket_id].mapel)+'<br><small>'+esc(PL[x.paket_id].name)+'</small>':'<span class="fail">Paket dihapus</span>'}</td><td><b>${esc(x.token)}</b></td><td>${schedTxt(x)}</td><td>${x.dur}</td><td>${x.kktp!=null?x.kktp:'-'}</td><td>${schedSt(x)}</td><td style="white-space:nowrap"><button class="s" onclick="edS=${x.id};admin();scrollTo(0,0)">Ubah</button> <button class="s" onclick="togS(${x.id},${!x.aktif})">${x.aktif?'Tutup':'Buka'}</button> <button class="d" onclick="delS(${x.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan=8>Belum ada sesi.</td></tr>'}</table></div>`}
+  <div class="card" style="overflow:auto">${(ss||[]).length?`<div class="top" style="margin-bottom:8px"><b>${ss.length} sesi</b><button class="d" onclick="delAllS()">🗑 Hapus Semua Sesi</button></div>`:''}<table><tr><th>Sesi</th><th>Paket soal</th><th>TOKEN</th><th>Jadwal</th><th>Menit</th><th>KKTP</th><th>Status</th><th></th></tr>${(ss||[]).map(x=>`<tr><td>${esc(x.name)}${x.latihan?' <small class="ok">· simulasi</small>':''}</td><td>${PL[x.paket_id]?'Kelas '+PL[x.paket_id].kelas+' · '+esc(PL[x.paket_id].mapel)+'<br><small>'+esc(PL[x.paket_id].name)+'</small>':'<span class="fail">Paket dihapus</span>'}</td><td><b>${esc(x.token)}</b></td><td>${schedTxt(x)}</td><td>${x.dur}</td><td>${x.kktp!=null?x.kktp:'-'}</td><td>${schedSt(x)}</td><td style="white-space:nowrap"><button class="s" onclick="edS=${x.id};admin();scrollTo(0,0)">Ubah</button> <button class="s" onclick="togS(${x.id},${!x.aktif})">${x.aktif?'Tutup':'Buka'}</button> <button class="d" onclick="delS(${x.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan=8>Belum ada sesi.</td></tr>'}</table></div>`}
  else if(tab==='live'){h+=liveShell()}
  else{const{data:rs}=await sb.from('results').select('*').order('created_at',{ascending:false}).limit(1000);const MP=[...new Set((rs||[]).filter(x=>!fk||x.kelas===fk).map(x=>x.mapel).filter(Boolean))].sort();if(fm&&!MP.includes(fm))fm='';RS=rs||[];const L=(rs||[]).filter(x=>(!fk||x.kelas===fk)&&(!fm||x.mapel===fm));
   const fmSel=`<select style="width:auto" onchange="fm=this.value;admin()"><option value="">Semua mapel</option>${MP.map(m=>`<option value="${esc(m)}"${fm===m?' selected':''}>${esc(m)}</option>`).join('')}</select>`;
@@ -860,6 +860,11 @@ async function addS(){const n=$('#sn').value.trim(),k=$('#sk').value.trim();if(!
  edS=null;admin()}
 async function togS(id,v){await sb.from('sessions').update({aktif:v}).eq('id',id);admin()}
 async function delS(id){if(!confirm('Hapus sesi ini?'))return;await hapusRow('sessions','id',id);admin()}
+async function delAllS(){const n=(typeof SSL!=='undefined'&&SSL)?SSL.length:0;if(!n)return alert('Belum ada sesi untuk dihapus.');
+ if(!confirm('Hapus SEMUA '+n+' sesi ujian?\n\nSesi yang sedang berlangsung ikut terhapus. Tindakan ini tidak bisa dibatalkan.'))return;
+ const k=prompt('Ketik HAPUS (huruf besar) untuk memastikan:');if(k===null)return;
+ if(k.trim()!=='HAPUS')return alert('Dibatalkan: kata konfirmasi tidak sesuai.');
+ if(await hapusRow('sessions','id',null)){edS=null;alert(n+' sesi berhasil dihapus.')}admin()}
 async function clearR(){if(!confirm('Hapus semua riwayat?'))return;await hapusRow('results','id',null);admin()}
 
 /* perkecil gambar yang terlalu besar (>350 KB) supaya muat di database */
