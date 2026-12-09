@@ -490,6 +490,72 @@ table.qtb{width:auto;max-width:100%;table-layout:auto;font-size:.94em}
 .stage .tw table.qtb tr:first-child>*:first-child{text-align:left;border-top-left-radius:13px}
 .stage .tw table.qtb tr:first-child>*:last-child{border-top-right-radius:13px}
 @media(max-width:700px){.stage .tw table.qtb{font-size:.9em}.stage .tw table.qtb th,.stage .tw table.qtb td{padding:.45em .55em;min-width:4.5em}}
+/* ===== SATU LAYAR: soal di atas, opsi di bawah, huruf otomatis menyesuaikan (HP & laptop) ===== */
+#test .stage:has(>.qa.qq){height:100%;overflow:hidden;display:flex;flex-direction:column;gap:.5em}
+#test .stage:has(>.qa.qq)>.bar.hd{position:static;flex:none;padding:.4em .9em}
+#test .stage>.qa.qq{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.55em;padding:0;margin:0;font-size:var(--qfs,16px)}
+#test .stage>.qa.qq>.qt{flex:0 1 auto;min-height:0;overflow:auto;margin:0;padding:.7em 1em .8em;font-size:1.05em;line-height:1.5;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#test .stage>.qa.qq>.qt .qh{margin:0 0 .5em}
+#test .stage>.qa.qq>.ops{flex:0 0 auto;display:grid!important;grid-template-columns:minmax(0,1fr);gap:.5em;padding:0;margin:0;overflow:visible;align-self:stretch!important;justify-content:stretch!important;align-content:start!important}
+#test .stage>.qa.qq>.ops.o2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#test .stage>.qa.qq .ops .op{min-height:0;margin:0;padding:.45em .7em .45em .55em;font-size:1em;line-height:1.35;border-radius:12px;gap:.6em}
+#test .stage>.qa.qq .ops .op i{min-width:1.9em;height:1.9em;font-size:.88em}
+#test .stage>.qa.qq .ops .op img{max-height:var(--oih,18vh);max-width:100%;object-fit:contain}
+#test .stage>.qa.qq .ops .kt{padding:.4em .6em}
+#test .stage>.qa.qq .ops .kb button{padding:.3em .7em}
+/* gambar soal: sebesar mungkin sesuai sisa ruang */
+#test .stage>.qa.qq .qt img{--mh:var(--imh,40vh)}
+#test .stage>.qa.qq .qt .qfig{margin:.4em 0}
+/* tabel soal: huruf tidak mengecil di bawah batas baca */
+#test .stage>.qa.qq .tw{margin:.5em 0}
+#test .stage>.qa.qq .tw table.qtb{font-size:max(.95em,13px);min-width:100%}
+#test .stage>.qa.qq .tw table.qtb th,#test .stage>.qa.qq .tw table.qtb td{padding:.4em .6em}
+/* tombol bawah & nomor soal */
+#test .stage:has(>.qa.qq)>.ft{flex:none}
+#test .stage:has(>.qa.qq)>.ft button{padding:.6em 1em}
+#test .stage:has(>.qa.qq)>.nv{flex:none}
+
+/* laptop / tablet lebar: nomor soal di kanan */
+@media(min-width:900px){
+ #test .stage:has(>.qa.qq){display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,15vw,250px);grid-template-rows:auto minmax(0,1fr) auto;gap:.6em 1em}
+ #test .stage:has(>.qa.qq)>.bar{grid-column:1/-1}
+ #test .stage>.qa.qq{grid-column:1;grid-row:2}
+ #test .stage:has(>.qa.qq)>.ft{grid-column:1;grid-row:3}
+ #test .stage:has(>.qa.qq)>.nv{grid-column:2;grid-row:2/4;max-height:none;overflow:auto;align-content:start}
+ #test .stage:has(>.qa.qq) .nv button{width:2.4em;height:2em}
+ /* soal bergambar (tanpa tabel/stimulus): gambar di kanan teks agar besar & jelas */
+ #test .stage>.qa.qq.qimg:not(.qtbl):not(.qstim)>.qt .qfig{float:right;width:48%;margin:.2em 0 .5em 1em}
+}
+/* HP & tablet tegak: satu kolom, header ringkas, nomor soal satu baris */
+@media(max-width:899px){
+ #test .stage:has(>.qa.qq){padding:max(6px,env(safe-area-inset-top,0px)) 8px max(6px,env(safe-area-inset-bottom,0px)) 8px;gap:.4em}
+ #test .stage:has(>.qa.qq)>.bar.hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:.25em .6em;padding:.35em .6em;font-size:.85em}
+ #test .stage .bar.hd .hl{grid-column:1;grid-row:1;flex:none}
+ #test .stage .bar.hd .hl small,#test .stage .bar.hd .hp .av{display:none}
+ #test .stage .bar.hd .tbox{grid-column:2;grid-row:1;order:0;padding:.1em .7em}
+ #test .stage .bar.hd .tbox small{display:none}
+ #test .stage .bar.hd .hp{grid-column:1;grid-row:2;order:0;flex:none;justify-content:flex-start;min-width:0}
+ #test .stage .bar.hd .hn small{display:block;font-size:.72em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #test .stage .bar.hd .hn b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;font-size:.9em}
+ #test .stage .bar.hd .ctl{grid-column:2;grid-row:2;order:0;flex:none;margin:0;gap:.25em}
+ #test .stage .bar.hd .ctl button{padding:.35em .55em;font-size:.85em}
+ #test .stage>.qa.qq>.qt{padding:.55em .75em .65em}
+ #test .stage:has(>.qa.qq)>.ft{gap:.3em}
+ #test .stage:has(>.qa.qq)>.ft button{padding:.55em .3em;font-size:.82em}
+ #test .stage:has(>.qa.qq)>.nv .grp{padding:.25em .4em}
+ #test .stage:has(>.qa.qq)>.nv .grp small,#test .stage:has(>.qa.qq)>.nv .pg,#test .stage:has(>.qa.qq)>.nv .lg{display:none}
+ #test .stage:has(>.qa.qq)>.nv button{width:2.4em;height:2em}
+}
+/* layar pendek (HP mendatar / laptop kecil): header satu baris */
+@media(max-height:560px){
+ #test .stage .bar.hd .hl small,#test .stage .bar.hd .hn small,#test .stage .bar.hd .tbox small{display:none}
+ #test .stage:has(>.qa.qq)>.bar.hd{grid-template-columns:minmax(0,1fr) auto auto;padding:.25em .7em}
+ #test .stage .bar.hd .hp{display:none}
+ #test .stage .bar.hd .hl{grid-column:1;grid-row:1}
+ #test .stage .bar.hd .tbox{grid-column:2;grid-row:1}
+ #test .stage .bar.hd .ctl{grid-column:3;grid-row:1}
+ #test .stage:has(>.qa.qq)>.ft button{padding:.4em .6em}
+}
 </style></head><body>
 <div id="app"></div><div id="test" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -578,13 +644,32 @@ function paint(){const{qs,i,a,s}=T,q=qs[i],fl=T.fl||{},nA=Object.keys(a).length,
  <div class="nv"><div class="grp"><small>Daftar Soal</small><p class="pg">Terjawab ${nA} dari ${qs.length} soal</p><div>${qs.map((_,n)=>`<button class="${a[n]?'dn':''} ${fl[n]?'fl':''} ${n===i?'cur':''}" onclick="go(${n})">${n+1}</button>`).join('')}</div><p class="lg"><span><i class="k1"></i>Dijawab</span><span><i class="k2"></i>Ragu-ragu</span><span><i></i>Belum</span></p></div></div></div>`;
  const cu=document.querySelector('.nv .cur');if(cu){const pr=cu.parentElement;if(pr.scrollWidth>pr.clientWidth)pr.scrollLeft=cu.offsetLeft-pr.clientWidth/2+cu.offsetWidth/2}fitQ()}
 function fitQ(){const t=$('#test');if(!t)return;const qa=t.querySelector('.qa.qq');if(!qa)return;
- const imgs=[...qa.querySelectorAll('.qt img')];
+ const qt=qa.querySelector('.qt'),ops=qa.querySelector('.ops');if(!qt||!ops)return;
+ const imgs=[...qt.querySelectorAll('img')];
  qa.classList.toggle('qimg',imgs.length>0);
- imgs.forEach(im=>{const set=()=>{if(im.naturalWidth&&im.naturalHeight)im.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4))};if(im.complete)set();else im.onload=set})}
+ qa.classList.toggle('qtbl',!!qt.querySelector('.tw'));
+ qa.classList.toggle('qstim',!!qt.querySelector('.stim'));
+ imgs.forEach(im=>{const set=()=>{if(im.naturalWidth&&im.naturalHeight)im.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4))};if(im.complete)set();else if(!im.dataset.fq){im.dataset.fq=1;im.onload=()=>{set();fitQ()}}});
+ [...ops.querySelectorAll('img')].forEach(im=>{if(!im.complete&&!im.dataset.fq){im.dataset.fq=1;im.onload=()=>fitQ()}});
+ const kids=[...ops.children],allOp=kids.length>1&&kids.every(e=>e.classList.contains('op')),opImg=!!ops.querySelector('img'),
+  maxLen=Math.max(0,...kids.map(e=>((e.querySelector('span')||e).textContent||'').trim().length));
+ const H=qa.clientHeight,W=qa.clientWidth;if(!H||!W)return;
+ const fmax=Math.min(28,Math.max(17,W/38))*ZM,fmin=Math.max(10,11*ZM),steps=Math.max(1,Math.ceil(fmax-fmin)),imax=H*.5,imin=H*.22;
+ const over=()=>qt.scrollHeight>qt.clientHeight+1||qa.scrollHeight>qa.clientHeight+1||ops.scrollWidth>ops.clientWidth+1;
+ for(let k=0;k<=steps;k++){const f=Math.max(fmin,fmax-k*(fmax-fmin)/steps),r=k/steps;
+  qa.style.setProperty('--qfs',f.toFixed(2)+'px');
+  qa.style.setProperty('--imh',(imax-(imax-imin)*r).toFixed(0)+'px');
+  qa.style.setProperty('--oih',Math.max(H*.1,H*.2-H*.1*r).toFixed(0)+'px');
+  const two=allOp&&(opImg?W>=520:maxLen*.55*f+5.5*f<W/2-8);
+  ops.classList.toggle('o2',!!two);
+  if(!over())break}
+}
 /* perbesar gambar soal (ketuk gambar) */
 function imgZoom(src){if(document.querySelector('.lbx'))return;const o=document.createElement('div');o.className='lbx';o.innerHTML='<button class="lbc" aria-label="Tutup">✕</button><img alt="gambar soal diperbesar"><div class="lbh">Ketuk di mana saja untuk menutup</div>';o.querySelector('img').src=src;o.onclick=()=>o.remove();document.body.appendChild(o)}
 document.addEventListener('click',e=>{const im=e.target&&e.target.closest?e.target.closest('#test .qt img'):null;if(im)imgZoom(im.currentSrc||im.src)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.lbx');if(o)o.remove()}});
+try{document.fonts&&document.fonts.ready.then(()=>{if(T&&!T.done&&$('#test')&&!$('#test').hidden)fitQ()})}catch(_){}
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if(T&&!T.done&&$('#test')&&!$('#test').hidden)fitQ()},250));
 window.addEventListener('resize',()=>{if(typeof T!=='undefined'&&T&&!T.done&&$('#test')&&!$('#test').hidden)fitQ()});
 const lvPing=()=>{try{if(T&&!T.done)sb.rpc('live_ping',{p_lt:me.lt,p_sid:T.s.id,p_answered:Object.keys(T.a).length}).then(r=>{if(r&&r.error)console.warn('live_ping gagal:',r.error.message)},e=>console.warn('live_ping error',e))}catch(_){}};
 /* Presence realtime: jalur cadangan agar "Sedang mengerjakan" tetap jalan tanpa bergantung pada SQL live_ping */
