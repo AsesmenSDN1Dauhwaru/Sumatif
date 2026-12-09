@@ -451,6 +451,30 @@ table.qtb{width:auto;max-width:100%;table-layout:auto;font-size:.94em}
  .qa .ops .op i{min-width:2.2em;height:2.2em}
 }
 @media(prefers-reduced-motion:reduce){.qa .ops .op,.qa .ops .op i{transition:none}.qa .ops .op:hover:not(.lk){transform:none}}
+
+/* ===== PERBAIKAN: header soal ringkas + gambar soal besar & jelas ===== */
+.qa.qq>.qt .qh,.qh{display:flex;align-items:center;gap:.55em;margin:0 0 .75em;padding:0;border:0;outline:0}
+.qa.qq>.qt .qn,.qn{display:inline-flex;align-items:center;gap:.45em;padding:.14em .7em .14em .6em;font-size:.72em;line-height:1;border-radius:999px;background:linear-gradient(135deg,#1a56c4,#0f3a8f);box-shadow:0 2px 6px #1a56c44d;color:#fff}
+.qn em{font-style:normal;font-weight:600;letter-spacing:.09em;text-transform:uppercase;font-size:.82em;opacity:.9}
+.qn b{display:inline-flex;align-items:center;justify-content:center;min-width:1.85em;height:1.85em;padding:0 .3em;border-radius:999px;background:#fff;color:#0f3a8f;font-weight:800;font-size:1em}
+.qa.qq>.qt .qm,.qm{font-size:.74em;font-weight:600;color:var(--mu);white-space:nowrap}
+.qpr{flex:0 1 8em;height:.42em;border-radius:99px;background:#e3ebf8;overflow:hidden}
+.qpr u{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1a56c4,#2fb5ff);transition:width .3s ease}
+.qf{font-size:.72em!important}
+.qt:focus,.qt:focus-visible,.qa:focus,.qa:focus-visible{outline:0}
+.qfig{display:block;margin:.55em 0}
+.qfig small{display:none}
+.qt .qfig{text-align:center}
+.qt .qfig small{display:block;margin-top:.4em;font-size:.7em;font-weight:500;color:#5b6b8c}
+.qt img{--mh:52vh;display:block;box-sizing:border-box;width:min(100%,calc(var(--mh) * var(--ar,1.5)));height:auto;max-width:100%;max-height:none;margin:0 auto;padding:.4em;background:#fff;border:1px solid #cfdcf2;border-radius:12px;box-shadow:0 2px 10px #1a2d5a14;object-fit:contain;cursor:zoom-in}
+.stim{padding:.7em .9em}
+.stim .qfig{margin:.5em 0 .2em}
+@media(max-width:899px){.qt img{--mh:40vh}}
+@media(min-width:1150px){.qa.qq.qimg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.lbx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6em;padding:3vh 3vw;background:rgba(6,12,28,.9);cursor:zoom-out;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.lbx img{width:auto;height:auto;min-width:min(94vw,820px);max-width:94vw;max-height:84vh;object-fit:contain;background:#fff;border-radius:14px;padding:10px;box-shadow:0 10px 40px #0008}
+.lbx .lbh{color:#c9d6f2;font:500 13px Poppins,sans-serif}
+.lbx .lbc{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0f3a8f;font:800 20px/1 Poppins,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0006}
 </style></head><body>
 <div id="app"></div><div id="test" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -473,7 +497,7 @@ const IMG_RE=/\s*\[\[img:(data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+)\]\]\s*/
 const TBL_RE=/\s*\[\[tbl:([^\]]*)\]\]\s*/g;
 const PIPE_RE=/^[^|\n]+(?:\s\|\s[^|\n]+)+$/;
 const tblHtml=rows=>'<div class="tw"><table class="qtb">'+rows.map(r=>'<tr>'+r.map((c,j)=>j===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
-const plain=s=>esc(s).replace(IMG_RE,(m,src)=>'<img src="'+src+'" alt="gambar soal">');
+const plain=s=>esc(s).replace(IMG_RE,(m,src)=>'<span class="qfig"><img src="'+src+'" alt="gambar soal"><small>🔍 Ketuk gambar untuk memperbesar</small></span>');
 function textBlock(s){
  let out='',buf=[],rows=[];
  const fT=()=>{if(rows.length){out+=tblHtml(rows);rows=[]}},fB=()=>{if(buf.length){out+=plain(buf.join('\n'));buf=[]}};
@@ -533,17 +557,19 @@ const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return[Math.floor(t/3600),
 const subOf=i=>'x';
 function paint(){const{qs,i,a,s}=T,q=qs[i],fl=T.fl||{},nA=Object.keys(a).length,ini=(String(T.nm||'').trim()[0]||'S').toUpperCase();
  $('#test').innerHTML=`<div class="stage" style="--z:${ZM}"><div class="bar hd"><div class="hl">${BANNER?`<img src="${BANNER}" alt="">`:''}<div class="ht"><b>CBT · ${esc(s.mapel)}</b><small>SD Negeri 1 Dauhwaru</small></div></div><div class="hp"><span class="av">${esc(ini)}</span><div class="hn"><b>${esc(T.nm)}</b><small>Kelas ${esc(me.kelas)} · ${esc(s.name)}</small></div></div><div class="tbox"><small>Sisa Waktu</small><span class="tm" id="tm">${fmt(T.end-Date.now())}</span></div><span class="ctl"><button class="s zb" onclick="zoom(-1)" title="Perkecil tulisan" aria-label="Perkecil tulisan">A<small>−</small></button><button class="s zb" onclick="zoom(1)" title="Perbesar tulisan" aria-label="Perbesar tulisan">A<small>+</small></button>${fsOK()?`<button class="s" id="fsb" onclick="fsToggle()" title="${fsOn()?'Perkecil layar':'Perbesar layar'}" aria-label="Layar penuh">${fsBtn()}</button>`:''}${T.kk?`<button class="s zb" id="mub" onclick="muteTog()" title="Suara musik &amp; efek" aria-label="Suara">${MU?'🔇':'🔊'}</button>`:''}<button class="d" onclick="if(confirm('Selesaikan ujian sekarang?'))finish()">Selesai</button></span></div>
- <div class="qa qq"><div class="qt"><div class="qh"><span class="qn">Soal No. ${i+1}</span><span class="qm">dari ${qs.length} soal</span>${fl[i]?'<span class="qf">⚑ Ragu-ragu</span>':''}</div>${tkHead(q)}</div>
+ <div class="qa qq"><div class="qt"><div class="qh"><span class="qn"><em>Soal</em><b>${i+1}</b></span><span class="qm">dari ${qs.length}</span><span class="qpr"><u style="width:${((i+1)/qs.length*100).toFixed(1)}%"></u></span>${fl[i]?'<span class="qf">⚑ Ragu-ragu</span>':''}</div>${tkHead(q)}</div>
  <div class="ops">${tkOps(q,a[i])}</div></div>
  <div class="ft"><button class="s" onclick="go(${i-1})" ${i?'':'disabled'}>◀ Sebelumnya</button><button class="rg ${fl[i]?'on':''}" onclick="flag()">${fl[i]?'☑':'☐'} Ragu-ragu</button>${T.kk?`<button class="s pb" onclick="showKunci()" ${a[i]?'':'disabled title="Jawab dulu soal ini"'}>💡 Jawaban Benar &amp; Pembahasan</button>`:''}${i<qs.length-1?`<button onclick="go(${i+1})">Selanjutnya ▶</button>`:`<button class="d" onclick="if(confirm('Selesaikan ujian?'))finish()">Selesai</button>`}</div>
  <div class="nv"><div class="grp"><small>Daftar Soal</small><p class="pg">Terjawab ${nA} dari ${qs.length} soal</p><div>${qs.map((_,n)=>`<button class="${a[n]?'dn':''} ${fl[n]?'fl':''} ${n===i?'cur':''}" onclick="go(${n})">${n+1}</button>`).join('')}</div><p class="lg"><span><i class="k1"></i>Dijawab</span><span><i class="k2"></i>Ragu-ragu</span><span><i></i>Belum</span></p></div></div></div>`;
  const cu=document.querySelector('.nv .cur');if(cu){const pr=cu.parentElement;if(pr.scrollWidth>pr.clientWidth)pr.scrollLeft=cu.offsetLeft-pr.clientWidth/2+cu.offsetWidth/2}fitQ()}
 function fitQ(){const t=$('#test');if(!t)return;const qa=t.querySelector('.qa.qq');if(!qa)return;
- const qt=qa.querySelector('.qt'),ops=qa.querySelector('.ops'),grid=getComputedStyle(qa).display==='grid';
- const boxes=grid?[qt,ops]:[qa],imgs=[...qa.querySelectorAll('.qt img')];
- const over=()=>boxes.some(b=>b&&b.scrollHeight>b.clientHeight+2);
- imgs.forEach(im=>{im.style.maxHeight='';if(!im.complete)im.onload=()=>fitQ()});
- let n=0;while(over()&&n++<40){let ch=false;imgs.forEach(im=>{const h=im.getBoundingClientRect().height;if(h>70){im.style.maxHeight=Math.max(70,h*.93)+'px';ch=true}});if(!ch)break}}
+ const imgs=[...qa.querySelectorAll('.qt img')];
+ qa.classList.toggle('qimg',imgs.length>0);
+ imgs.forEach(im=>{const set=()=>{if(im.naturalWidth&&im.naturalHeight)im.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4))};if(im.complete)set();else im.onload=set})}
+/* perbesar gambar soal (ketuk gambar) */
+function imgZoom(src){if(document.querySelector('.lbx'))return;const o=document.createElement('div');o.className='lbx';o.innerHTML='<button class="lbc" aria-label="Tutup">✕</button><img alt="gambar soal diperbesar"><div class="lbh">Ketuk di mana saja untuk menutup</div>';o.querySelector('img').src=src;o.onclick=()=>o.remove();document.body.appendChild(o)}
+document.addEventListener('click',e=>{const im=e.target&&e.target.closest?e.target.closest('#test .qt img'):null;if(im)imgZoom(im.currentSrc||im.src)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.lbx');if(o)o.remove()}});
 window.addEventListener('resize',()=>{if(typeof T!=='undefined'&&T&&!T.done&&$('#test')&&!$('#test').hidden)fitQ()});
 const lvPing=()=>{try{if(T&&!T.done)sb.rpc('live_ping',{p_lt:me.lt,p_sid:T.s.id,p_answered:Object.keys(T.a).length}).then(r=>{if(r&&r.error)console.warn('live_ping gagal:',r.error.message)},e=>console.warn('live_ping error',e))}catch(_){}};
 /* Presence realtime: jalur cadangan agar "Sedang mengerjakan" tetap jalan tanpa bergantung pada SQL live_ping */
