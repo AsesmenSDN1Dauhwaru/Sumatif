@@ -475,6 +475,21 @@ table.qtb{width:auto;max-width:100%;table-layout:auto;font-size:.94em}
 .lbx img{width:auto;height:auto;min-width:min(94vw,820px);max-width:94vw;max-height:84vh;object-fit:contain;background:#fff;border-radius:14px;padding:10px;box-shadow:0 10px 40px #0008}
 .lbx .lbh{color:#c9d6f2;font:500 13px Poppins,sans-serif}
 .lbx .lbc{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0f3a8f;font:800 20px/1 Poppins,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0006}
+/* ===== TABEL SOAL: rapi, kontras, mudah dibaca & dianalisis ===== */
+.stage .tw{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.8em 0;background:#fff;border:1px solid #c9d7f0;border-radius:14px;box-shadow:0 4px 16px #1a2d5a1a}
+.stage .tw table.qtb{width:100%;min-width:min(100%,26em);border-collapse:separate;border-spacing:0;border:0;border-radius:0;background:#fff;font-size:1em;line-height:1.4;table-layout:auto}
+.stage .tw table.qtb th,.stage .tw table.qtb td{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;padding:.55em .8em;vertical-align:middle;border:0;border-right:1px solid #dbe5f6;border-bottom:1px solid #dbe5f6;color:#1b2a4a;font-weight:500;text-align:center;min-width:5.5em}
+.stage .tw table.qtb tr>*:last-child{border-right:0}
+.stage .tw table.qtb tr:last-child>*{border-bottom:0}
+.stage .tw table.qtb th{text-align:left;font-weight:700;color:#0f2a6b;background:#eaf1ff;min-width:7em}
+.stage .tw table.qtb tr:nth-child(even) td{background:#f5f8ff}
+.stage .tw table.qtb tr:hover td{background:#e3edff}
+.stage .tw table.qtb tr:hover th{background:#d9e6ff}
+/* baris pertama = judul kolom */
+.stage .tw table.qtb tr:first-child>*{background:linear-gradient(180deg,#2a62d6,#1a4bb8)!important;color:#fff!important;font-weight:700;text-align:center;border-right:1px solid #ffffff40;border-bottom:2px solid #f59e0b}
+.stage .tw table.qtb tr:first-child>*:first-child{text-align:left;border-top-left-radius:13px}
+.stage .tw table.qtb tr:first-child>*:last-child{border-top-right-radius:13px}
+@media(max-width:700px){.stage .tw table.qtb{font-size:.9em}.stage .tw table.qtb th,.stage .tw table.qtb td{padding:.45em .55em;min-width:4.5em}}
 </style></head><body>
 <div id="app"></div><div id="test" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
