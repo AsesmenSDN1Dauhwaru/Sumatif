@@ -551,7 +551,7 @@ async function startT(){audioInit();const tk=$('#tk').value.trim();if(!tk)return
  const{data:s,error}=await sb.rpc('mulai_ujian',{p_lt:me.lt,p_token:tk});
  if(error){fsExit();home(error.message);return}
  T={s,nm:me.name,qs:s.qs,a:{},i:0,end:Date.now()+s.dur*60000,done:false,busy:false,t0:new Date().toISOString(),kk:null,fx:{},fl:{}};
-  try{const r=await sb.rpc('kunci_latihan',{p_sid:s.id});if(r&&!r.error&&Array.isArray(r.data)&&r.data.length)T.kk=r.data;audioInit();musicStart()}catch(_){}
+  try{const r=await sb.rpc('kunci_latihan',{p_sid:s.id});if(r&&!r.error&&Array.isArray(r.data)&&r.data.length){T.kk=r.data;audioInit();musicStart()}}catch(_){}
  $('#test').hidden=false;A.hidden=true;paint();lvBeat();T.hb=setInterval(lvBeat,15000);tick=setInterval(()=>{const l=T.end-Date.now();if(l<=0)return finish();const e=$('#tm');if(e)e.textContent=fmt(l)},500)}
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':')};
 const subOf=i=>'x';
